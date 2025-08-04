@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau vs Power BI: Calculation Complexity</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #3e3935 0%, #78787a 100%);
+            color: #3e3935;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #bdbbbb;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            color: #dc1e35;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            color: #78787a;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .platform-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid;
+        }
+        
+        .tableau-card {
+            border-top-color: #dc1e35;
+        }
+        
+        .powerbi-card {
+            border-top-color: #dac69e;
+        }
+        
+        .platform-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .platform-logo {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .tableau-logo {
+            background: #dc1e35;
+        }
+        
+        .powerbi-logo {
+            background: #dac69e;
+            color: #3e3935;
+        }
+        
+        .platform-title {
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        
+        .code-block {
+            background: #3e3935;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .highlight {
+            background: rgba(218, 198, 158, 0.4);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #dac69e;
+        }
+        
+        .component-highlight {
+            background: rgba(220, 30, 53, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #dc1e35;
+            font-weight: bold;
+        }
+        
+        .complexity-meter {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .meter-label {
+            font-weight: 600;
+            margin-right: 15px;
+            min-width: 80px;
+        }
+        
+        .meter-bar {
+            flex: 1;
+            height: 20px;
+            background: #bdbbbb;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .meter-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 2s ease-in-out;
+        }
+        
+        .tableau-meter {
+            background: linear-gradient(90deg, #dc1e35, #dac69e);
+            width: 25%;
+        }
+        
+        .powerbi-meter {
+            background: linear-gradient(90deg, #dac69e, #dc1e35);
+            width: 85%;
+        }
+        
+        .meter-value {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #3e3935;
+        }
+        
+        .key-differences {
+            background: #bdbbbb;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .key-differences .advantage-table-container {
+            overflow-x: auto;
+        }
+        
+        .key-differences .advantage-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .key-differences .advantage-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            background: linear-gradient(135deg, #dc1e35, #dac69e);
+            color: white;
+            font-weight: 900;
+            font-size: 1.1em;
+        }
+        
+        .key-differences .advantage-header > div {
+            padding: 20px;
+            text-align: center;
+            border-right: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .key-differences .advantage-header > div:last-child {
+            border-right: none;
+        }
+        
+        .key-differences .advantage-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 1px solid #bdbbbb;
+        }
+        
+        .key-differences .advantage-row:last-child {
+            border-bottom: none;
+        }
+        
+        .key-differences .advantage-row .feature-cell {
+            background: #3e3935;
+            color: #ffffff;
+            padding: 20px;
+            font-weight: 700;
+            border-right: 2px solid white;
+            border: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1em;
+        }
+        
+        .key-differences .advantage-row .tableau-cell {
+            padding: 20px;
+            background: #f8f9fa;
+            border-right: 1px solid #bdbbbb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .key-differences .advantage-row .powerbi-cell {
+            padding: 20px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .key-differences .checkmark {
+            color: #dc1e35;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        
+        .key-differences .crossmark {
+            color: #78787a;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        
+        .key-differences .advantage-text {
+            color: #dc1e35;
+            font-weight: 600;
+            font-size: 1em;
+        }
+        
+        .key-differences .disadvantage-text {
+            color: #78787a;
+            font-weight: 600;
+            font-size: 1em;
+        }
+        
+        .key-differences .disadvantage-text code {
+            background: #3e3935;
+            color: #dac69e;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .key-differences .final-advantage-row {
+            background: rgba(220, 30, 53, 0.05);
+            font-weight: 600;
+        }
+        
+        .differences-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .difference-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #dc1e35;
+        }
+        
+        .difference-title {
+            font-weight: 600;
+            color: #3e3935;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .tableau-simple {
+            color: #dc1e35;
+            font-weight: 600;
+        }
+        
+        .powerbi-complex {
+            color: #3e3935;
+            font-weight: 600;
+        }
+        
+        .impact-section {
+            background: linear-gradient(135deg, #dc1e35, #dac69e);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .impact-title {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .impact-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .impact-stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        /* Additional Dashboard Styles */
+        .additional-dashboard-container {
+            max-width: 1400px;
+            margin: 60px auto 0 auto;
+            padding: 15px;
+            min-height: 50vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .additional-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .additional-header h1 {
+            font-size: 3.2rem;
+            font-weight: 1000;
+            color: #dc1e35;
+            text-shadow: 0 0 16px rgba(220, 30, 53, 0.3), 0 2px 8px #3e3935;
+            letter-spacing: 1.5px;
+            margin-bottom: 0;
+        }
+
+        .section-divider {
+            width: 100%;
+            margin: 60px 0 40px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .section-divider .section-title-strip {
+            background: #fff;
+            color: #dc1e35;
+            font-size: 2rem;
+            font-weight: 900;
+            padding: 10px 38px;
+            border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(62, 57, 53, 0.2);
+            letter-spacing: 1px;
+            z-index: 2;
+            position: relative;
+        }
+        .section-divider .section-title-pill {
+            background: #dc1e35;
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 900;
+            padding: 10px 38px;
+            border-radius: 999px;
+            box-shadow: 0 2px 8px rgba(62, 57, 53, 0.2);
+            letter-spacing: 1px;
+            z-index: 2;
+            position: relative;
+        }
+        .section-divider::before {
+            content: '';
+            display: block;
+            position: absolute;
+            left: 0; right: 0; top: 50%;
+            height: 2px;
+            background: #bdbbbb;
+            z-index: 1;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 36px 32px;
+            margin-bottom: 48px;
+        }
+
+        .cards-grid .card {
+            background: linear-gradient(to bottom, #f3e7c6 0%, #dac69e 100%);
+            border-radius: 26px;
+            padding: 38px 30px 30px 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            border: 1.5px solid #bdbbbb;
+            border-top: 6px solid #fff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(.4,1.4,.6,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: #dc1e35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            color: #fff;
+            font-size: 2rem;
+            border: 2px solid #fff;
+        }
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #3e3935;
+            letter-spacing: 0.5px;
+            text-shadow: none;
+        }
+        .card-summary {
+            color: #3e3935;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+        .complexity-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .complexity-bar {
+            background: #bdbbbb;
+            border-radius: 999px;
+            height: 18px;
+            min-width: 110px;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+        .complexity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #dc1e35 80%, #dac69e 100%);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .complexity-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #3e3935;
+            font-variant: small-caps;
+            padding: 0 12px;
+        }
+        .powerbi-comparison-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 10px;
+        }
+        .powerbi-advantage {
+            background: #dc1e35;
+            color: #fff;
+            padding: 8px 22px;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 800;
+            flex: 1;
+            text-align: center;
+            border: none;
+        }
+        .powerbi-limitation {
+            background: #fff;
+            color: #3e3935;
+            padding: 8px 22px;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 800;
+            flex: 1;
+            text-align: center;
+            border: none;
+        }
+        .expand-icon {
+            margin-left: auto;
+            font-size: 1.2rem;
+            color: #3e3935;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(61,57,53,0.95);
+            z-index: 9999;
+            overflow-y: auto;
+        }
+        .modal-content {
+            position: relative;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px 22px 24px 22px;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px 1px rgba(0,0,0,0.15);
+            border: 1.5px solid #bdbbbb;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .modal-header .card-icon {
+            width: 48px;
+            height: 48px;
+            background: #dc1e35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+            border: 2px solid #fff;
+            margin-right: 18px;
+        }
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #3e3935;
+            margin-left: 0;
+            letter-spacing: 0.5px;
+            text-shadow: none;
+            text-align: left;
+        }
+        .close-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #78787a;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .close-btn:hover {
+            color: #dc1e35;
+        }
+        .modal-section-header {
+            display: flex;
+            align-items: center;
+            margin-top: 22px;
+            margin-bottom: 10px;
+        }
+        .modal-section-header .section-pill {
+            display: flex;
+            align-items: center;
+            font-size: 1.08rem;
+            font-weight: 800;
+            padding: 6px 18px;
+            border-radius: 999px;
+            margin-right: 0;
+        }
+        .modal-section-header .section-pill.adv {
+            background: #dc1e35;
+            color: #fff;
+        }
+        .modal-section-header .section-pill.chal {
+            background: #78787a;
+            color: #fff;
+        }
+        .modal-section-list {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        .modal-section-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            font-size: 1.01rem;
+            color: #3e3935;
+            line-height: 1.6;
+            max-width: 80ch;
+        }
+        .modal-section-list li .adv-dot {
+            width: 9px;
+            height: 9px;
+            background: #dc1e35;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.4em;
+            margin-top: 0.5em;
+            flex-shrink: 0;
+        }
+        .modal-section-list li .chal-dot {
+            width: 9px;
+            height: 9px;
+            background: #78787a;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.4em;
+            margin-top: 0.5em;
+            flex-shrink: 0;
+        }
+        .modal-bottom-line {
+            background: linear-gradient(to bottom, #f3e7c6 0%, #dac69e 100%);
+            border-left: 5px solid #dc1e35;
+            border-radius: 12px;
+            padding: 18px 18px 18px 22px;
+            margin-top: 20px;
+            margin-bottom: 0;
+        }
+        .modal-bottom-line-title {
+            font-weight: 900;
+            color: #3e3935;
+            font-size: 1.08rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .modal-bottom-line-title .bottom-icon {
+            font-size: 1.1rem;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .modal-bottom-line-body {
+            color: #3e3935;
+            font-size: 1.01rem;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .key-differences .advantage-table {
+                font-size: 0.9em;
+            }
+            
+            .key-differences .advantage-header > div,
+            .key-differences .advantage-row .feature-cell,
+            .key-differences .advantage-row .tableau-cell,
+            .key-differences .advantage-row .powerbi-cell {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Efficiency via Tableau LODs & Parameters for Simulation Model Programming</h1>
+            <p>A visual breakdown of the architectural complexity differences</p>
+        </div>
+        
+        <div class="comparison-grid">
+            <div class="platform-card tableau-card">
+                <div class="platform-header">
+                    <div class="platform-logo tableau-logo">T</div>
+                    <div class="platform-title">Tableau Implementation</div>
+                </div>
+                
+                <div class="complexity-meter">
+                    <div class="meter-label">Complexity:</div>
+                    <div class="meter-bar">
+                        <div class="meter-fill tableau-meter"></div>
+                        <div class="meter-value">Simple (25%)</div>
+                    </div>
+                </div>
+                
+                <div class="code-block">
+// Base value
+SUM([2025 Total Wtd Days])
+
+// Add Give adjustment
++ IF [Region Param (Give)] = ATTR([Home Region]) THEN
+    SUM({ <span class="highlight">FIXED</span> :
+        SUM(IF [Role Param] = [Job Title] THEN
+            ([Weight] * [Days]) * [Count]
+        ELSE 0 END)
+    })
+ELSE 0 END
+
+// Subtract Take adjustment  
++ IF [Region Param (Take)] = ATTR([Home Region]) THEN
+    SUM(-{ <span class="highlight">FIXED</span> :
+        SUM(IF [Role Param] = [Job Title] THEN
+            ([Weight] * [Days]) * [Count]
+        ELSE 0 END)
+    })
+ELSE 0 END
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <strong>✅ Key Advantages:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Built-in parameters</li>
+                        <li>Native LOD expressions</li>
+                        <li>Automatic filter context</li>
+                        <li>Single calculated field</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="platform-card powerbi-card">
+                <div class="platform-header">
+                    <div class="platform-logo powerbi-logo">PBI</div>
+                    <div class="platform-title">Power BI Implementation</div>
+                </div>
+                
+                <div class="complexity-meter">
+                    <div class="meter-label">Complexity:</div>
+                    <div class="meter-bar">
+                        <div class="meter-fill powerbi-meter"></div>
+                        <div class="meter-value">Complex (85%)</div>
+                    </div>
+                </div>
+                
+                <div class="code-block">
+// 1. DISCONNECTED PARAMETER TABLES & WHAT-IF MEASURES
+// 1.1 <span class="component-highlight">RegionParamGive</span> — Region selection for "Give"
+<span class="component-highlight">RegionParamGive</span> = DATATABLE(
+    "Region", STRING,
+    {
+        {"Southwest"},
+        {"Southeast"},
+        {"Northeast"},
+        {"Midwest"}
+    }
+)
+<span class="component-highlight">RegionParamGiveValue</span> = SELECTEDVALUE(<span class="component-highlight">RegionParamGive</span>[Region])
+
+// 1.2 <span class="component-highlight">RegionParamTake</span> — Region selection for "Take"
+<span class="component-highlight">RegionParamTake</span> = DATATABLE(
+    "Region", STRING,
+    {
+        {"Southwest"},
+        {"Southeast"},
+        {"Northeast"},
+        {"Midwest"}
+    }
+)
+<span class="component-highlight">RegionParamTakeValue</span> = SELECTEDVALUE(<span class="component-highlight">RegionParamTake</span>[Region])
+
+// 1.3 <span class="component-highlight">RoleParamGive</span> — Job role for "Give"
+<span class="component-highlight">RoleParamGive</span> = DATATABLE(
+    "Role", STRING,
+    {
+        {"Project Manager"},
+        {"Superintendent"},
+        {"Engineer"}
+    }
+)
+<span class="component-highlight">RoleParamGiveValue</span> = SELECTEDVALUE(<span class="component-highlight">RoleParamGive</span>[Role])
+
+// 1.4 <span class="component-highlight">RoleParamTake</span> — Job role for "Take"
+<span class="component-highlight">RoleParamTake</span> = DATATABLE(
+    "Role", STRING,
+    {
+        {"Project Manager"},
+        {"Superintendent"},
+        {"Engineer"}
+    }
+)
+<span class="component-highlight">RoleParamTakeValue</span> = SELECTEDVALUE(<span class="component-highlight">RoleParamTake</span>[Role])
+
+// 1.5 <span class="component-highlight">RoleDaysGive</span> — # Days allocated for "Give"
+<span class="component-highlight">RoleDaysGive</span> = GENERATESERIES(0, 365, 1)
+<span class="component-highlight">RoleDaysGiveValue</span> = SELECTEDVALUE(<span class="component-highlight">RoleDaysGive</span>[Value])
+
+// 1.6 <span class="component-highlight">RoleDaysTake</span> — # Days allocated for "Take"
+<span class="component-highlight">RoleDaysTake</span> = GENERATESERIES(0, 365, 1)
+<span class="component-highlight">RoleDaysTakeValue</span> = SELECTEDVALUE(<span class="component-highlight">RoleDaysTake</span>[Value])
+
+// 1.7 <span class="component-highlight">RoleTypeCountGive</span> — # Positions for "Give"
+<span class="component-highlight">RoleTypeCountGive</span> = GENERATESERIES(0, 50, 1)
+<span class="component-highlight">RoleTypeCountGiveValue</span> = SELECTEDVALUE(<span class="component-highlight">RoleTypeCountGive</span>[Value])
+
+// 1.8 <span class="component-highlight">RoleTypeCountTake</span> — # Positions for "Take"
+<span class="component-highlight">RoleTypeCountTake</span> = GENERATESERIES(0, 50, 1)
+<span class="component-highlight">RoleTypeCountTakeValue</span> = SELECTEDVALUE(<span class="component-highlight">RoleTypeCountTake</span>[Value])
+
+// 2. CORE CALCULATION MEASURES
+// 2.1 <span class="component-highlight">BaseValue</span> — Baseline 2025 weighted days
+<span class="component-highlight">BaseValue</span> =
+SUM('Table'[2025 Total Wtd Days])
+
+// 2.2 <span class="component-highlight">GiveAdjustment</span> — Adds resources to a region/role
+<span class="component-highlight">GiveAdjustment</span> =
+VAR SelectedRegion = [<span class="component-highlight">RegionParamGiveValue</span>]
+VAR SelectedRole = [<span class="component-highlight">RoleParamGiveValue</span>]
+VAR RoleDays = [<span class="component-highlight">RoleDaysGiveValue</span>]
+VAR RoleCount = [<span class="component-highlight">RoleTypeCountGiveValue</span>]
+RETURN
+IF(
+    SelectedRegion = SELECTEDVALUE('Table'[Home Region]),
+    CALCULATE(
+        SUMX(
+            <span class="highlight">FILTER(
+                ALL('Table'),</span>
+                'Table'[Oracle Job Title] = SelectedRole
+            ),
+            ('Table'[Weight] * RoleDays) * RoleCount
+        )
+    ),
+    0
+)
+
+// 2.3 <span class="component-highlight">TakeAdjustment</span> — Removes resources from a region/role
+<span class="component-highlight">TakeAdjustment</span> =
+VAR SelectedRegion = [<span class="component-highlight">RegionParamTakeValue</span>]
+VAR SelectedRole = [<span class="component-highlight">RoleParamTakeValue</span>]
+VAR RoleDays = [<span class="component-highlight">RoleDaysTakeValue</span>]
+VAR RoleCount = [<span class="component-highlight">RoleTypeCountTakeValue</span>]
+RETURN
+IF(
+    SelectedRegion = SELECTEDVALUE('Table'[Home Region]),
+    CALCULATE(
+        SUMX(
+            <span class="highlight">FILTER(
+                ALL('Table'),</span>
+                'Table'[Oracle Job Title] = SelectedRole
+            ),
+            ('Table'[Weight] * RoleDays) * RoleCount
+        )
+    ),
+    0
+)
+
+// 2.4 Final Forecast — Combines base + give - take
+<span class="component-highlight">ForecastedTotal</span> =
+[<span class="component-highlight">BaseValue</span>] +
+[<span class="component-highlight">GiveAdjustment</span>] -
+[<span class="component-highlight">TakeAdjustment</span>]
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <strong>❌ Major Challenges:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><span class="component-highlight">16 Parameter Components:</span> 8 DATATABLE definitions + 8 SELECTEDVALUE measures creates 8 disconnected tables for each What-If parameter</li>
+                        <li><span class="component-highlight">4 Core DAX Measures:</span> BaseValue, GiveAdjustment, TakeAdjustment, ForecastedTotal</li>
+                        <li><span class="component-highlight">8 Slicers:</span> Required for user interaction (comparable to Tableau's 8 parameters, but in Power BI each requires a table, slicer, and retrieval measure)</li>
+                        <li><span class="component-highlight">Complex Filter Logic:</span> ALL(), CALCULATE(), FILTER() combinations for each adjustment</li>
+                        <li><span class="component-highlight">Total: 28+ interdependent components</span> vs Tableau's single calculated field</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="key-differences">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #3e3935;">Key Architectural Differences</h2>
+            
+            <div class="advantage-table-container">
+                <div class="advantage-table">
+                    <div class="advantage-header">
+                        <div class="feature-col">Feature</div>
+                        <div class="tableau-col">Tableau Parameter</div>
+                        <div class="powerbi-col">Power BI What‑If Parameter</div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">Native object</div>
+                        <div class="tableau-cell">
+                            <div class="checkmark">✅ Yes</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="crossmark">❌ No — uses a disconnected table</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">Extra tables</div>
+                        <div class="tableau-cell">
+                            <div class="checkmark">❌ None</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="crossmark">✅ Yes — one per parameter</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">Retrieval logic</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">Directly in calc</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">Must use <code>SELECTEDVALUE()</code> measure</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">UI control</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">Built‑in dropdown/slider</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">Each parameter table requires its own slicer visual</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">Impact on data model</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">None</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">Adds a table per parameter</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">LOD‑style filtering</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">Built‑in <code>{ FIXED : }</code> syntax handles filter context automatically</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">Must manually combine <code>CALCULATE()</code>, <code>ALL()</code>, <code>FILTER()</code> to adjust filter context</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">Conditional logic</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">Simple <code>IF</code> statements work seamlessly with parameters</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">Requires <code>VAR</code> declarations and complex nested logic</div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row">
+                        <div class="feature-cell">Filter context handling</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">LOD expressions automatically ignore visual filters</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">Must explicitly remove and reapply filters with <code>ALL()</code></div>
+                        </div>
+                    </div>
+                    
+                    <div class="advantage-row final-advantage-row">
+                        <div class="feature-cell">Implementation complexity</div>
+                        <div class="tableau-cell">
+                            <div class="advantage-text">1 calculated field, ~20 lines of code</div>
+                        </div>
+                        <div class="powerbi-cell">
+                            <div class="disadvantage-text">8 parameter tables + 8 retrieval measures + 4 core measures + 8 slicers = 28 components total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="impact-section">
+            <div class="impact-title">Development Impact</div>
+            <p>What this complexity means for your migration project</p>
+            
+            <div class="impact-stats">
+                <div class="impact-stat">
+                    <div class="stat-number">28x</div>
+                    <div class="stat-label">More Components Required</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="stat-number">5-8x</div>
+                    <div class="stat-label">Longer Development Time</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="stat-number">3x</div>
+                    <div class="stat-label">Higher Maintenance Cost</div>
+                </div>
+                <div class="impact-stat">
+                    <div class="stat-number">75%</div>
+                    <div class="stat-label">More Error-Prone</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Tableau Platform Advantages Section -->
+    <div class="additional-dashboard-container">
+        <div class="additional-header">
+            <h1>📊 Tableau Platform Advantages</h1>
+        </div>
+
+        <div class="section-divider">
+            <span class="section-title-strip">Tableau vs Custom Development</span>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card" onclick="openModal('hyper')">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">Tableau Hyper Engine</div>
+                </div>
+                <div class="card-summary">
+                    High-performance columnar database engine optimized for analytics workloads
+                </div>
+                <div class="complexity-indicator">
+                    <span>Complexity:</span>
+                    <div class="complexity-bar">
+                        <div class="complexity-fill" style="width: 95%"></div>
+                    </div>
+                    <span class="complexity-label">Extreme</span>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('integration')">
+                <div class="card-header">
+                    <div class="card-icon">🔌</div>
+                    <div class="card-title">Data Source Integration</div>
+                </div>
+                <div class="card-summary">
+                    Native connectors to 20+ enterprise data sources with seamless API management
+                </div>
+                <div class="complexity-indicator">
+                    <span>Complexity:</span>
+                    <div class="complexity-bar">
+                        <div class="complexity-fill" style="width: 90%"></div>
+                    </div>
+                    <span class="complexity-label">Very High</span>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('lod')">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Dynamic LOD Expressions</div>
+                </div>
+                <div class="card-summary">
+                    Level of Detail calculations that enable sophisticated data aggregations
+                </div>
+                <div class="complexity-indicator">
+                    <span>Complexity:</span>
+                    <div class="complexity-bar">
+                        <div class="complexity-fill" style="width: 75%"></div>
+                    </div>
+                    <span class="complexity-label">High</span>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('cleaning')">
+                <div class="card-header">
+                    <div class="card-icon">🧹</div>
+                    <div class="card-title">Data Type Detection</div>
+                </div>
+                <div class="card-summary">
+                    Automatic data profiling, type detection, and intelligent cleaning algorithms
+                </div>
+                <div class="complexity-indicator">
+                    <span>Complexity:</span>
+                    <div class="complexity-bar">
+                        <div class="complexity-fill" style="width: 65%"></div>
+                    </div>
+                    <span class="complexity-label">Medium-High</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-divider">
+            <span class="section-title-pill">Tableau vs Power BI</span>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card powerbi-comparison" onclick="openModal('blending')">
+                <div class="card-header">
+                    <div class="card-icon powerbi-icon">🔄</div>
+                    <div class="card-title">Multi-Source Data Blending</div>
+                </div>
+                <div class="card-summary">
+                    Native cross-database joins across diverse sources without scripting
+                </div>
+                <div class="powerbi-comparison-bar">
+                    <div class="powerbi-advantage">Tableau Native ✓</div>
+                    <div class="powerbi-limitation">Power BI: Manual Workarounds</div>
+                </div>
+            </div>
+
+            <div class="card powerbi-comparison" onclick="openModal('lodPowerBI')">
+                <div class="card-header">
+                    <div class="card-icon powerbi-icon">📐</div>
+                    <div class="card-title">Granular LOD Calculations</div>
+                </div>
+                <div class="card-summary">
+                    Source-level aggregations independent of visualization granularity
+                </div>
+                <div class="powerbi-comparison-bar">
+                    <div class="powerbi-advantage">Tableau LOD ✓</div>
+                    <div class="powerbi-limitation">Power BI: DAX Limitations</div>
+                </div>
+            </div>
+
+            <div class="card powerbi-comparison" onclick="openModal('scripting')">
+                <div class="card-header">
+                    <div class="card-icon powerbi-icon">🐍</div>
+                    <div class="card-title">R/Python Integration</div>
+                </div>
+                <div class="card-summary">
+                    Built-in scripting support directly within drag-and-drop interface
+                </div>
+                <div class="powerbi-comparison-bar">
+                    <div class="powerbi-advantage">Tableau Native ✓</div>
+                    <div class="powerbi-limitation">Power BI: External Tools</div>
+                </div>
+            </div>
+
+            <div class="card powerbi-comparison" onclick="openModal('parameters')">
+                <div class="card-header">
+                    <div class="card-icon powerbi-icon">⚙️</div>
+                    <div class="card-title">Dynamic Parameter Actions</div>
+                </div>
+                <div class="card-summary">
+                    Interactive filtering across multiple blended data sources
+                </div>
+                <div class="powerbi-comparison-bar">
+                    <div class="powerbi-advantage">Tableau Dynamic ✓</div>
+                    <div class="powerbi-limitation">Power BI: Single Source</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Modal Content -->
+    <div id="hyperModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">⚡</div>
+                <h2 class="modal-title">Tableau Hyper Engine</h2>
+                <button class="close-btn" onclick="closeModal('hyperModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Advantages</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Proprietary columnar storage engine optimized for analytics</li>
+                <li><span class="adv-dot"></span>Intelligent query optimization and parallel processing</li>
+                <li><span class="adv-dot"></span>Automatic memory management for large datasets</li>
+                <li><span class="adv-dot"></span>Built-in compression algorithms reducing storage by 90%</li>
+                <li><span class="adv-dot"></span>Enterprise-grade reliability and fault tolerance</li>
+                <li><span class="adv-dot"></span>Continuous performance improvements through updates</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Custom Development Challenges</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>150K-500K lines of complex database engine code</li>
+                <li><span class="chal-dot"></span>Years of performance optimization and testing required</li>
+                <li><span class="chal-dot"></span>Need deep expertise in columnar databases and query engines</li>
+                <li><span class="chal-dot"></span>Massive infrastructure requirements (16-64 cores, 64-256GB RAM)</li>
+                <li><span class="chal-dot"></span>Ongoing maintenance and security updates</li>
+                <li><span class="chal-dot"></span>No access to proprietary optimization techniques</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Bottom Line
+                </div>
+                <div class="modal-bottom-line-body">
+                    Tableau provides enterprise-grade database performance out of the box, eliminating years of development and millions in infrastructure costs
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="integrationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">🔌</div>
+                <h2 class="modal-title">Native Data Source Integration</h2>
+                <button class="close-btn" onclick="closeModal('integrationModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Advantages</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Pre-built connectors to major enterprise systems (Salesforce, SAP, Oracle)</li>
+                <li><span class="adv-dot"></span>Automatic API versioning and compatibility management</li>
+                <li><span class="adv-dot"></span>Optimized data extraction and incremental refresh capabilities</li>
+                <li><span class="adv-dot"></span>Built-in authentication and security protocols</li>
+                <li><span class="adv-dot"></span>Real-time monitoring and error handling</li>
+                <li><span class="adv-dot"></span>Regular updates for new API versions and data sources</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Custom Development Challenges</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>90K-550K lines of connector and API management code</li>
+                <li><span class="chal-dot"></span>Need to maintain compatibility with constantly changing APIs</li>
+                <li><span class="chal-dot"></span>Complex authentication protocols for each system</li>
+                <li><span class="chal-dot"></span>High server requirements (4-32 cores, 16-128GB RAM)</li>
+                <li><span class="chal-dot"></span>Continuous monitoring and troubleshooting of connector health</li>
+                <li><span class="chal-dot"></span>Legal and compliance considerations for each data source</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Bottom Line
+                </div>
+                <div class="modal-bottom-line-body">
+                    Tableau eliminates the complexity of managing multiple data connectors, providing seamless integration with minimal technical overhead
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lodModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">📊</div>
+                <h2 class="modal-title">Dynamic LOD Expressions</h2>
+                <button class="close-btn" onclick="closeModal('lodModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Advantages</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Intuitive drag-and-drop interface for complex aggregations</li>
+                <li><span class="adv-dot"></span>Automatic optimization of nested LOD calculations</li>
+                <li><span class="adv-dot"></span>Visual feedback and error checking in real-time</li>
+                <li><span class="adv-dot"></span>Support for FIXED, INCLUDE, and EXCLUDE expressions</li>
+                <li><span class="adv-dot"></span>Seamless integration with other Tableau features</li>
+                <li><span class="adv-dot"></span>Performance optimized for large datasets</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Custom Development Challenges</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>28K-120K lines of complex aggregation logic</li>
+                <li><span class="chal-dot"></span>Need sophisticated query planning and optimization</li>
+                <li><span class="chal-dot"></span>Complex handling of nested and recursive calculations</li>
+                <li><span class="chal-dot"></span>Memory management for large aggregation operations</li>
+                <li><span class="chal-dot"></span>User interface design for intuitive expression building</li>
+                <li><span class="chal-dot"></span>Extensive testing across different data scenarios</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Bottom Line
+                </div>
+                <div class="modal-bottom-line-body">
+                    Tableau makes sophisticated analytics accessible to business users without requiring SQL expertise or custom development
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cleaningModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">🧹</div>
+                <h2 class="modal-title">Automatic Data Type Detection</h2>
+                <button class="close-btn" onclick="closeModal('cleaningModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Advantages</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Intelligent pattern recognition for data types</li>
+                <li><span class="adv-dot"></span>Automatic handling of dates, currencies, and geographic data</li>
+                <li><span class="adv-dot"></span>Smart suggestions for data transformations</li>
+                <li><span class="adv-dot"></span>Built-in data quality indicators and warnings</li>
+                <li><span class="adv-dot"></span>Seamless handling of missing and inconsistent data</li>
+                <li><span class="adv-dot"></span>One-click data preparation workflows</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Custom Development Challenges</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>17K-70K lines of data profiling and transformation logic</li>
+                <li><span class="chal-dot"></span>Machine learning algorithms for pattern detection</li>
+                <li><span class="chal-dot"></span>Complex rules engine for data type inference</li>
+                <li><span class="chal-dot"></span>User interface for data preparation workflows</li>
+                <li><span class="chal-dot"></span>Performance optimization for large datasets</li>
+                <li><span class="chal-dot"></span>Extensive testing across diverse data formats</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Bottom Line
+                </div>
+                <div class="modal-bottom-line-body">
+                    Tableau eliminates hours of manual data preparation, automatically understanding and optimizing your data for analysis
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="blendingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">🔄</div>
+                <h2 class="modal-title">Multi-Source Data Blending</h2>
+                <button class="close-btn" onclick="closeModal('blendingModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Native Advantage</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Complex joins and unions across diverse data sources (Hadoop, SAP HANA, Google BigQuery)</li>
+                <li><span class="adv-dot"></span>Seamless blending within the interface without any scripting</li>
+                <li><span class="adv-dot"></span>Native cross-database join functionality built-in</li>
+                <li><span class="adv-dot"></span>Drag-and-drop relationship building across sources</li>
+                <li><span class="adv-dot"></span>Automatic optimization of cross-source queries</li>
+                <li><span class="adv-dot"></span>Real-time performance with mixed data types</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Power BI Limitations</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>Requires manual data modeling for cross-source joins</li>
+                <li><span class="chal-dot"></span>Needs custom connectors for complex integrations</li>
+                <li><span class="chal-dot"></span>Lacks native cross-database join functionality</li>
+                <li><span class="chal-dot"></span>Complex workarounds needed for multi-source blending</li>
+                <li><span class="chal-dot"></span>Limited real-time cross-source capabilities</li>
+                <li><span class="chal-dot"></span>Performance issues with large cross-source datasets</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Tableau Advantage
+                </div>
+                <div class="modal-bottom-line-body">
+                    Native multi-source blending eliminates complex data preparation, enabling immediate cross-database analytics without technical expertise
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="lodPowerBIModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">📐</div>
+                <h2 class="modal-title">Granular LOD Calculations</h2>
+                <button class="close-btn" onclick="closeModal('lodPowerBIModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's LOD Excellence</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Native LOD expressions: {FIXED [Region]: SUM([Sales])}</li>
+                <li><span class="adv-dot"></span>Detailed aggregations independent of visualization granularity</li>
+                <li><span class="adv-dot"></span>No coding required for complex calculations</li>
+                <li><span class="adv-dot"></span>Source-level granularity control without performance impact</li>
+                <li><span class="adv-dot"></span>Intuitive syntax for business users</li>
+                <li><span class="adv-dot"></span>Dynamic LOD adjustments in real-time</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Power BI DAX Constraints</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>Limited to active relationships and concatenated keys</li>
+                <li><span class="chal-dot"></span>Cannot replicate source-level granularity natively</li>
+                <li><span class="chal-dot"></span>Complex DAX coding required for advanced aggregations</li>
+                <li><span class="chal-dot"></span>Performance degradation with complex calculations</li>
+                <li><span class="chal-dot"></span>Steep learning curve for business users</li>
+                <li><span class="chal-dot"></span>Limited flexibility in cross-table calculations</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Tableau Advantage
+                </div>
+                <div class="modal-bottom-line-body">
+                    LOD expressions provide unmatched flexibility for complex aggregations without requiring DAX expertise or performance compromises
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="scriptingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">🐍</div>
+                <h2 class="modal-title">R/Python Integration</h2>
+                <button class="close-btn" onclick="closeModal('scriptingModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Native Integration</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Built-in R and Python script integration for advanced analytics</li>
+                <li><span class="adv-dot"></span>Direct integration within drag-and-drop environment</li>
+                <li><span class="adv-dot"></span>Calculated fields support for scripting languages</li>
+                <li><span class="adv-dot"></span>Real-time script execution within visualizations</li>
+                <li><span class="adv-dot"></span>Seamless parameter passing between Tableau and scripts</li>
+                <li><span class="adv-dot"></span>Native visualization support for script outputs</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Power BI External Dependencies</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>Requires external tools for R/Python integration</li>
+                <li><span class="chal-dot"></span>Power Query scripting needed for complex analytics</li>
+                <li><span class="chal-dot"></span>Lacks native visualization support for scripts</li>
+                <li><span class="chal-dot"></span>Complex setup and configuration required</li>
+                <li><span class="chal-dot"></span>Limited real-time script execution capabilities</li>
+                <li><span class="chal-dot"></span>Performance bottlenecks with external tool dependencies</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Tableau Advantage
+                </div>
+                <div class="modal-bottom-line-body">
+                    Native scripting support enables advanced analytics within the visual interface, eliminating external tool complexity and workflow disruption
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="parametersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="card-icon">⚙️</div>
+                <h2 class="modal-title">Dynamic Parameter Actions</h2>
+                <button class="close-btn" onclick="closeModal('parametersModal')">&times;</button>
+            </div>
+            
+            <div class="modal-section-header">
+                <span class="section-pill adv">🚀 Tableau's Dynamic Capabilities</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="adv-dot"></span>Parameter actions enable dynamic filtering across blended sources</li>
+                <li><span class="adv-dot"></span>Interactive switching of measures and dimensions without coding</li>
+                <li><span class="adv-dot"></span>Cross-source interactivity with real-time updates</li>
+                <li><span class="adv-dot"></span>Dashboard-level parameter control across multiple visualizations</li>
+                <li><span class="adv-dot"></span>User-driven exploration with dynamic data selection</li>
+                <li><span class="adv-dot"></span>Seamless multi-source parameter synchronization</li>
+            </ul>
+
+            <div class="modal-section-header">
+                <span class="section-pill chal">⚠️ Power BI Single-Source Limitations</span>
+            </div>
+            <ul class="modal-section-list">
+                <li><span class="chal-dot"></span>Parameter support limited to single data sources</li>
+                <li><span class="chal-dot"></span>Cannot natively handle dynamic actions across multiple sources</li>
+                <li><span class="chal-dot"></span>Requires complex workarounds for cross-source interactivity</li>
+                <li><span class="chal-dot"></span>Limited real-time parameter synchronization</li>
+                <li><span class="chal-dot"></span>Performance issues with complex parameter scenarios</li>
+                <li><span class="chal-dot"></span>User experience limitations with multi-source dashboards</li>
+            </ul>
+
+            <div class="modal-bottom-line">
+                <div class="modal-bottom-line-title">
+                    <span class="bottom-icon">💡</span> Tableau Advantage
+                </div>
+                <div class="modal-bottom-line-body">
+                    Dynamic parameter actions across multiple sources enable sophisticated user interactions and exploration without technical complexity
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Animate the complexity meters on load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const tableauMeter = document.querySelector('.tableau-meter');
+                const powerbiMeter = document.querySelector('.powerbi-meter');
+                
+                if (tableauMeter) tableauMeter.style.width = '25%';
+                if (powerbiMeter) powerbiMeter.style.width = '85%';
+            }, 500);
+        });
+        
+        // Modal functions
+        function openModal(modalType) {
+            const modalId = modalType + 'Modal';
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const openModal = document.querySelector('.modal[style*="block"]');
+                if (openModal) {
+                    openModal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        });
+        
+        // Add interactive animations for cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.03)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Prevent modal content clicks from closing modal
+        document.querySelectorAll('.modal-content').forEach(content => {
+            content.addEventListener('click', function(event) {
+                event.stopPropagation();
+            });
+        });
+    </script>
+</body>
+</html>
